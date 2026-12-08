@@ -1,25 +1,38 @@
-import { appendFileSync, mkdirSync, openSync, closeSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { accessSync, appendFileSync, constants, mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { homedir } from "node:os";
 
-const DEFAULT_LOG = join(homedir(), ".redmine-mcp.log");
+const DEFAULT_DIR = "/var/log/redmine-mcp";
+const FALLBACK_DIR = join(homedir(), ".redmine-mcp-logs");
 
 /** Values whose contents must never reach the log. */
 const SECRET_KEYS = /api[-_]?key|token|password|secret/i;
 
-function tryOpen(path: string): string | null {
+function tryDir(dir: string): string | null {
   try {
-    mkdirSync(dirname(path), { recursive: true });
-    closeSync(openSync(path, "a"));
-    return path;
+    mkdirSync(dir, { recursive: true });
+    accessSync(dir, constants.W_OK);
+    return dir;
   } catch {
     return null;
   }
 }
 
-// Resolved once at startup. Home is always writable, so there is nothing to
-// fall back to: if this fails, something is wrong and we say so on stderr.
-export const logFile = tryOpen(process.env.REDMINE_MCP_LOG ?? DEFAULT_LOG);
+const wantedDir = process.env.REDMINE_MCP_LOG_DIR ?? DEFAULT_DIR;
+
+// Resolved once at startup. /var/log is root-owned, so if nobody created the
+// directory for us, fall back to home rather than lose the logs.
+export const logDir = tryDir(wantedDir) ?? tryDir(FALLBACK_DIR);
+if (logDir && logDir !== wantedDir) {
+  console.error(`redmine-mcp: ${wantedDir} is not writable, logging to ${logDir}`);
+}
+
+/** One file per local calendar day, e.g. redmine-mcp-2026-12-08.log. */
+export function logFileFor(date = new Date()): string | null {
+  if (!logDir) return null;
+  const d = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  return join(logDir, `redmine-mcp-${d}.log`);
+}
 
 let warned = false;
 
@@ -42,10 +55,11 @@ export function log(
   event: string,
   data: Record<string, unknown> = {},
 ): void {
+  const logFile = logFileFor();
   if (!logFile) {
     if (!warned) {
       warned = true;
-      console.error(`redmine-mcp: log file is not writable: ${process.env.REDMINE_MCP_LOG ?? DEFAULT_LOG}`);
+      console.error(`redmine-mcp: no writable log directory (${wantedDir}, ${FALLBACK_DIR})`);
     }
     return;
   }
