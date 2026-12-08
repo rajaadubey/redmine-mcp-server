@@ -89,7 +89,7 @@ one-off overrides:
 | `REDMINE_URL` | Redmine base URL |
 | `REDMINE_API_KEY` | API access key |
 | `REDMINE_MCP_CONFIG` | Alternate config file path |
-| `REDMINE_MCP_LOG` | Alternate log file path |
+| `REDMINE_MCP_LOG_DIR` | Alternate log directory |
 
 ## Logging
 
@@ -98,14 +98,20 @@ arguments, each tool result or failure, and every HTTP request/response with sta
 The API key is never logged, and any field named like a key/token/password/secret is redacted.
 Nothing is ever written to stdout — that channel belongs to the MCP protocol.
 
-The log goes to `~/.redmine-mcp.log`; set `REDMINE_MCP_LOG` to choose another path. Tail it with:
+Logs go to `/var/log/redmine-mcp/`, one file per day (`redmine-mcp-YYYY-MM-DD.log`, local date).
+Set `REDMINE_MCP_LOG_DIR` to choose another directory. `/var/log` is root-owned, so create the
+directory once for your user:
 
 ```bash
-tail -f ~/.redmine-mcp.log
+sudo mkdir -p /var/log/redmine-mcp && sudo chown "$USER" /var/log/redmine-mcp
 ```
 
-There is no rotation — point `REDMINE_MCP_LOG` at a path covered by `logrotate`/`newsyslog` if
-the volume ever matters.
+If the directory isn't writable the server falls back to `~/.redmine-mcp-logs/` and says so on
+stderr. Old files are never deleted. Tail today's log with:
+
+```bash
+tail -f /var/log/redmine-mcp/redmine-mcp-$(date +%F).log
+```
 
 ## Tools — which one to use
 

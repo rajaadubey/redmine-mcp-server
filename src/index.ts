@@ -3,10 +3,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { RedmineClient } from "./redmine.js";
 import { registerRedmineTools } from "./tools.js";
-import { log, errorInfo, logFile } from "./logger.js";
+import { log, errorInfo, logDir } from "./logger.js";
 import { login, configFile } from "./config.js";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 
 const INSTRUCTIONS = `Which Redmine tool to use:
 
@@ -58,7 +58,7 @@ async function main() {
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  log("info", "server_ready", { log_file: logFile });
+  log("info", "server_ready", { log_dir: logDir });
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.on(signal, () => {

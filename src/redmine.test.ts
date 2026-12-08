@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 
 const dir = mkdtempSync(join(tmpdir(), "redmine-mcp-"));
 process.env.REDMINE_MCP_CONFIG = join(dir, "config.json");
-process.env.REDMINE_MCP_LOG = join(dir, "test.log");
+process.env.REDMINE_MCP_LOG_DIR = join(dir, "logs");
 
 const { RedmineClient } = await import("./redmine.js");
-const { log, logFile } = await import("./logger.js");
+const { log, logFileFor } = await import("./logger.js");
 const { loadConfig } = await import("./config.js");
 
 const calls: { url: string; method: string; body?: string }[] = [];
@@ -116,7 +116,8 @@ delete process.env.REDMINE_URL;
 
 // Secrets must never reach the log.
 log("info", "probe", { api_key: "topsecret", nested: { token: "topsecret" }, keep: "visible" });
-const written = readFileSync(logFile!, "utf8");
+assert.match(logFileFor(new Date(2026, 11, 8, 23, 59))!, /logs\/redmine-mcp-2026-12-08\.log$/, "local date names the file");
+const written = readFileSync(logFileFor()!, "utf8");
 assert.doesNotMatch(written, /topsecret/, "secret-looking fields must be redacted");
 assert.match(written, /"keep":"visible"/);
 

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-08
+
+### Changed
+
+- Logs now go to `/var/log/redmine-mcp/`, one file per day (`redmine-mcp-YYYY-MM-DD.log`).
+  `REDMINE_MCP_LOG` (a file path) is replaced by `REDMINE_MCP_LOG_DIR` (a directory). If the
+  directory isn't writable, logs fall back to `~/.redmine-mcp-logs/`.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added
@@ -92,6 +100,8 @@ Initial release.
 - `redmine-mcp-server` bin entry for global installation.
 - Configuration via `REDMINE_URL` and `REDMINE_API_KEY`.
 
+[1.4.0]: https://github.com/rajaadubey/redmine-mcp-server/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/rajaadubey/redmine-mcp-server/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/rajaadubey/redmine-mcp-server/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rajaadubey/redmine-mcp-server/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rajaadubey/redmine-mcp-server/releases/tag/v1.0.0
